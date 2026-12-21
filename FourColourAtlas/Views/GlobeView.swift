@@ -400,9 +400,14 @@ struct GlobeView: View {
     private func placedCapitals(snap: RenderSnapshot) -> [PlacedCapital] {
         guard snap.showCapitals else { return [] }
         let close = globe.pose.distance < 2.6
+        // Zoom relative to the whole-globe view, as on the flat map.
+        let zoom = CGFloat((GlobeController.homeDistance - 1) / max(0.05, globe.pose.distance - 1))
         var out: [PlacedCapital] = []
         for c in snap.capitals where c.primary || close || c.id == snap.selectedCapital {
-            if let s = globe.project(c.lonLat), s.facing > 0.12 { out.append(PlacedCapital(capital: c, point: s.point)) }
+            if let s = globe.project(c.lonLat), s.facing > 0.12 {
+                out.append(PlacedCapital(capital: c, point: s.point,
+                                         radius: CapitalPainter.radius(primary: c.primary, zoom: zoom)))
+            }
         }
         return out
     }

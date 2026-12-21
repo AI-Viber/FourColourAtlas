@@ -457,6 +457,12 @@ struct ZoomControls: View {
             Divider().frame(width: 28).padding(.vertical, 2)
             control("arrow.up.left.and.arrow.down.right", "Show the whole world") { model.send(.home) }
                 .keyboardShortcut("0", modifiers: .command)
+            control(model.showCapitals ? "mappin.and.ellipse" : "mappin.slash",
+                    model.showCapitals ? "Hide capital cities" : "Show capital cities") {
+                model.showCapitals.toggle()
+            }
+            .foregroundStyle(model.showCapitals ? Color.accentColor : Color.secondary)
+            .keyboardShortcut("k", modifiers: .command)
             control(model.mode == .flat ? "globe" : "map",
                     model.mode == .flat ? "Switch to globe" : "Switch to flat map") {
                 model.mode = model.mode == .flat ? .globe : .flat

@@ -150,7 +150,8 @@ struct FlatMapView: View {
         for c in snap.capitals where c.primary || zoom >= 2 || c.id == snap.selectedCapital {
             let p = CGPoint(x: c.mapPoint.x * cam.k + cam.tx, y: c.mapPoint.y * cam.k + cam.ty)
             if p.x > -10, p.x < size.width + 10, p.y > -10, p.y < size.height + 10 {
-                out.append(PlacedCapital(capital: c, point: p))
+                out.append(PlacedCapital(capital: c, point: p,
+                                         radius: CapitalPainter.radius(primary: c.primary, zoom: zoom)))
             }
         }
         return out

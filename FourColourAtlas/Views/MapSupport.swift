@@ -72,13 +72,22 @@ enum LabelPainter {
 struct PlacedCapital {
     let capital: Capital
     let point: CGPoint
-    var radius: CGFloat { capital.primary ? 3.6 : 2.6 }
+    let radius: CGFloat
 }
 
 enum CapitalPainter {
+    /// Dot size for a zoom level (1 = whole world): small when zoomed out, growing as you zoom in.
+    static func radius(primary: Bool, zoom: CGFloat) -> CGFloat {
+        let r = min(3.6, max(1.6, 1.6 + 0.8 * log2(max(1, zoom))))
+        return primary ? r : r * 0.75
+    }
+
     /// The space around each dot, which country names keep clear of.
     static func dotBoxes(_ placed: [PlacedCapital]) -> [CGRect] {
-        placed.map { CGRect(x: $0.point.x - 5, y: $0.point.y - 5, width: 10, height: 10) }
+        placed.map { p in
+            let r = p.radius + 1.5
+            return CGRect(x: p.point.x - r, y: p.point.y - r, width: 2 * r, height: 2 * r)
+        }
     }
 
     /// Draws the dots, and (when `names` is true) each capital's name beside its dot where there's room.
@@ -90,9 +99,9 @@ enum CapitalPainter {
             let r = p.radius
             let dot = Path(ellipseIn: CGRect(x: p.point.x - r, y: p.point.y - r, width: 2 * r, height: 2 * r))
             ctx.fill(dot, with: .color(fill))
-            ctx.stroke(dot, with: .color(ring), lineWidth: p.capital.primary ? 1.4 : 1.1)
+            ctx.stroke(dot, with: .color(ring), lineWidth: max(0.8, r * 0.38))
             if p.capital.id == selected {
-                let halo = Path(ellipseIn: CGRect(x: p.point.x - r - 4, y: p.point.y - r - 4, width: 2 * r + 8, height: 2 * r + 8))
+                let halo = Path(ellipseIn: CGRect(x: p.point.x - r - 3.5, y: p.point.y - r - 3.5, width: 2 * r + 7, height: 2 * r + 7))
                 ctx.stroke(halo, with: .color(theme.accent.color), lineWidth: 2.4)
             }
         }
