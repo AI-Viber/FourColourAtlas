@@ -69,15 +69,10 @@ final class WikipediaStore: @unchecked Sendable {
 
     /// The saved summary, if any, without going online.
     func cached(_ title: String) -> WikiSummary? {
-        lock.lock()
-        let hit = memory[title]
-        lock.unlock()
-        if let hit { return hit }
+        if let hit = lock.withLock({ memory[title] }) { return hit }
         guard let data = try? Data(contentsOf: summaryFile(title)),
               let summary = try? JSONDecoder().decode(WikiSummary.self, from: data) else { return nil }
-        lock.lock()
-        memory[title] = summary
-        lock.unlock()
+        lock.withLock { memory[title] = summary }
         return summary
     }
 
@@ -136,9 +131,7 @@ final class WikipediaStore: @unchecked Sendable {
         if let encoded = try? JSONEncoder().encode(summary) {
             try? encoded.write(to: summaryFile(title), options: .atomic)
         }
-        lock.lock()
-        memory[title] = summary
-        lock.unlock()
+        lock.withLock { memory[title] = summary }
         return summary
     }
 

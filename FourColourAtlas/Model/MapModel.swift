@@ -186,11 +186,14 @@ final class MapModel: ObservableObject {
         let titles = places.allArticleTitles
         wikiTotal = titles.count
         wikiSaving = true
-        wikiTask = Task { [weak self] in
+        // The model lives as long as the app, so holding on to it here is fine.
+        wikiTask = Task {
             let saved = await WikipediaStore.shared.saveAll(titles) { done, total in
-                Task { @MainActor [weak self] in self?.wikiSaved = done; self?.wikiTotal = total }
+                Task { @MainActor in
+                    self.wikiSaved = done
+                    self.wikiTotal = total
+                }
             }
-            guard let self else { return }
             self.wikiSaved = saved
             self.wikiSaving = false
             self.wikiTask = nil
